@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Per te, Luddimar :v</title>
+<meta property="og:title" content="Per te, Luddimar :v">
+<style>
+  body {
+    background: radial-gradient(circle at center, #4a0e27 0%, #1f0410 100%);
+    color: #4a0e27;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    user-select: none;
+    overflow-x: hidden;
+  }
+
+  #balloons-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+  .heart-balloon {
+    position: absolute; bottom: -180px; display: flex; align-items: center; justify-content: center;
+    text-align: center; animation: floatUp linear infinite; opacity: 0.88;
+  }
+  .heart-balloon svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5)); }
+  .heart-balloon span {
+    position: relative; z-index: 2; color: #fff6f8; font-size: 14px; font-weight: bold;
+    padding: 0 18px 14px; line-height: 1.25; text-shadow: 0 1px 4px rgba(43, 9, 24, 0.9); word-break: break-word;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0) rotate(-4deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    50% { transform: translateY(-55vh) translateX(18px) rotate(4deg); }
+    90% { opacity: 0.9; }
+    100% { transform: translateY(-125vh) translateX(-12px) rotate(-3deg); opacity: 0; }
+  }
+
+  #bgm-btn {
+    position: fixed; top: 16px; right: 16px; background: #fdf2f4; color: #801b38;
+    border: 2px solid #c97b8d; border-radius: 20px; font-family: Georgia, serif;
+    font-style: italic; font-size: 13px; padding: 8px 14px; cursor: pointer; display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 30;
+  }
+
+  #dialogue-box {
+    position: relative; z-index: 10; width: 100%; max-width: 680px; min-height: 220px; height: auto;
+    background: linear-gradient(145deg, #fff6f8 0%, #f7dce2 100%);
+    border: 3px solid #9e2a4b; outline: 2px solid #e0a3b2; outline-offset: -8px;
+    border-radius: 12px; padding: 38px 42px; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65), inset 0 0 25px rgba(216, 138, 158, 0.35);
+  }
+
+  .ornament { position: absolute; font-style: normal; font-size: 22px; color: #9e2a4b; line-height: 1; pointer-events: none; }
+  .tl { top: 10px; left: 14px; }
+  .tr { top: 10px; right: 14px; transform: scaleX(-1); }
+  .bl { bottom: 10px; left: 14px; transform: scaleY(-1); }
+  .br { bottom: 10px; right: 14px; transform: scale(-1, -1); }
+
+  #main-content { display: flex; align-items: center; gap: 22px; width: 100%; }
+  #main-content.pos-left { flex-direction: row; }
+  #main-content.pos-right { flex-direction: row-reverse; }
+  #main-content.pos-top, #main-content.pos-center { flex-direction: column; text-align: center; gap: 16px; }
+  #main-content.pos-bottom { flex-direction: column-reverse; text-align: center; gap: 16px; }
+
+  #portrait {
+    width: 110px; max-width: 100%; height: auto; object-fit: contain; image-rendering: pixelated;
+    border: 2px solid #c97b8d; border-radius: 10px; background: #fff; flex-shrink: 0;
+    display: none; box-shadow: 0 4px 10px rgba(128, 27, 56, 0.2);
+  }
+  #text-container { font-size: 21px; line-height: 1.65; color: #4a0e27; flex-grow: 1; word-break: break-word; }
+  #choices { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+
+  .choice-btn {
+    background: rgba(255, 255, 255, 0.7); border: 1.5px solid #b54865; border-radius: 25px;
+    color: #70142f; font-family: Georgia, serif; font-style: italic; font-weight: bold;
+    font-size: 17px; cursor: pointer; padding: 10px 22px; transition: all 0.25s ease;
+  }
+  .choice-btn:hover { background: #801b38; color: #fff6f8; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(128, 27, 56, 0.35); }
+  .choice-btn:hover::before { content: "❦ "; }
+
+  .shake-char { display: inline-block; animation: cs .12s infinite; }
+  .box-hit { animation: bh .35s ease; }
+  @keyframes cs { 0%{transform:translate(0,0)} 25%{transform:translate(-1.5px,1.5px)} 50%{transform:translate(1.5px,-1.5px)} 75%{transform:translate(-1.5px,-1px)} 100%{transform:translate(1px,1.5px)} }
+  @keyframes bh { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-6px,4px)} 40%{transform:translate(6px,-4px)} 60%{transform:translate(-4px,-3px)} 80%{transform:translate(4px,3px)} }
+
+  #visual-editor {
+    position: relative; z-index: 15; width: 100%; max-width: 680px; background: #1a060f; color: #fdf2f4;
+    border: 2px solid #c97b8d; border-radius: 12px; padding: 20px; margin-top: 25px;
+    box-sizing: border-box; font-family: sans-serif; font-style: normal; font-size: 13px; display: none;
+  }
+  #visual-editor h2 { margin-top: 0; color: #f7dce2; font-size: 17px; }
+  .ed-section { background: #2b0918; border: 1px solid #801b38; padding: 12px; border-radius: 8px; margin-bottom: 14px; line-height: 1.5; font-size: 12px; }
+  .sc-card { background: #260815; border: 1px solid #9e2a4b; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .sc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; color: #ffb3c6; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .opt-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 6px; }
+  #visual-editor input, #visual-editor textarea, #visual-editor select {
+    background: #120309; border: 1px solid #c97b8d; color: #fff; border-radius: 6px;
+    padding: 8px; width: 100%; box-sizing: border-box; font-size: 13px; font-family: sans-serif;
+  }
+  #visual-editor textarea { min-height: 55px; resize: vertical; }
+  .ed-btn { background: #9e2a4b; color: #fff; border: none; border-radius: 6px; padding: 10px 14px; cursor: pointer; font-weight: bold; margin: 5px 6px 0 0; }
+  .ed-btn:hover { background: #c93b63; }
+  .ed-btn.green { background: #1e7e34; }
+  .ed-btn.del { background: #666; padding: 4px 8px; font-size: 11px; }
+
+  @media (max-width: 500px) {
+    #dialogue-box { padding: 30px 20px; min-height: 190px; }
+    #main-content.pos-left, #main-content.pos-right { flex-direction: column; text-align: center; gap: 12px; }
+    #text-container { font-size: 17px; }
+    .choice-btn { width: 100%; font-size: 15px; padding: 10px; }
+    .grid-2, .opt-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="balloons-layer"></div>
+<button id="bgm-btn" onclick="toggleBgm()">♪ Música: ON</button>
+<audio id="bgm-audio" loop></audio>
+
+<div id="dialogue-box" onclick="nextStep()">
+  <span class="ornament tl">❧</span><span class="ornament tr">❧</span>
+  <span class="ornament bl">❧</span><span class="ornament br">❧</span>
+  <div id="main-content" class="pos-center">
+    <img id="portrait" src="" alt="">
+    <div id="text-container"><span id="dialogue-text"></span></div>
+  </div>
+  <div id="choices"></div>
+</div>
+
+<div id="visual-editor">
+  <h2>❦ Panel de Edición (Invisible sin ?editar=1)</h2>
+  
+  <div class="ed-section">
+    <b style="color:#ffb3c6;">APARTADO 1: Palabras de los Globos de Corazón (15 palabras separadas por coma)</b>
+    <input type="text" id="in-balloons" style="margin-top:6px" onchange="updateBalloonsList(this.value)">
+  </div>
+
+  <div class="ed-section">
+    <b style="color:#ffb3c6;">APARTADO 2: Atajos para el texto y efectos</b><br>
+    <b>|</b> = Nueva pantalla • <b>{br}</b> = Salto de línea • <b>{pausa}</b> = Pausa • <b>{golpe}</b> = Sacudir marco<br>
+    <b>{temblor}texto{/temblor}</b> = Letras temblando • <b>{lento}</b> / <b>{rapido}</b> / <b>{normal}</b> = Velocidad<br>
+    Colores: <b>{rojo}</b>, <b>{dorado}</b>, <b>{azul}</b>, <b>{verde}</b>, <b>{morado}</b> + <b>{/color}</b>
+  </div>
+
+  <b style="color:#ffb3c6;display:block;margin-bottom:8px;">APARTADO 3: Escenas de tu Historia</b>
+  <div id="scenes-list"></div>
+  <button class="ed-btn green" onclick="addSc()">+ Añadir Escena</button>
+  <button class="ed-btn" onclick="testPreview()">Probar arriba</button>
+  <button class="ed-btn" onclick="exportToGitHub()">Copiar código para GitHub</button>
+
+  <div id="export-box" style="display:none;margin-top:12px;">
+    <p style="color:#80ff9e;margin-bottom:5px;">¡Listo! En GitHub abre <b>index.html</b>, dale al lápiz, reemplaza las 2 líneas de <b>PALABRAS_GLOBOS</b> y <b>MI_HISTORIA</b> y pega esto:</p>
+    <textarea id="export-code" readonly onclick="this.select()" style="height:95px;font-family:monospace;font-size:11px;"></textarea>
+  </div>
+</div>
+<script>
+// =========================================================================
+// ESTAS SON LAS 2 LÍNEAS QUE REEMPLAZAS EN GITHUB AL EDITAR:
+let PALABRAS_GLOBOS = ["Amore","Luddimar","Contigo","Siempre","Mi vida","Ternura","Dulzura","Sonrisa","Eterno","Corazón","Magia","Destino","Juntos","Ilusión","Per te"];
+const MI_HISTORIA = [{"img":"","img_pos":"center","img_tam":120,"bgm":"","voz":"toriel","voz_url":"","velocidad":45,"text":"Hola, Luddimar...{pausa} qué alegría verte por aquí.|Tenía muchas ganas de decirte algo especial hoy.","opcion1":"Dime, te escucho","ir_a_1":1,"opcion2":"¿De qué se trata?","ir_a_2":2},{"img":"","img_pos":"","img_tam":0,"bgm":"","voz":"","voz_url":"","velocidad":40,"text":"Siempre logras iluminar mis días con una simple sonrisa.","opcion1":"Continuar","ir_a_1":3,"opcion2":"","ir_a_2":-1},{"img":"","img_pos":"","img_tam":0,"bgm":"","voz":"","voz_url":"","velocidad":40,"text":"Es sobre lo mucho que significas para mí desde que nos conocemos.","opcion1":"Continuar","ir_a_1":3,"opcion2":"","ir_a_2":-1},{"img":"","img_pos":"center","img_tam":140,"bgm":"","voz":"","voz_url":"","velocidad":55,"text":"Por eso quería preguntarte...{pausa} {lento}¿me concederías esta cita?{/normal}","opcion1":"¡Sí, claro que sí!","ir_a_1":4,"opcion2":"Déjame pensarlo...","ir_a_2":5},{"img":"","img_pos":"","img_tam":0,"bgm":"","voz":"","voz_url":"","velocidad":35,"text":"{golpe}{rojo}Me haces la persona más feliz del mundo.{/color} Nos vemos pronto. ❦","opcion1":"","ir_a_1":-1,"opcion2":"","ir_a_2":-1},{"img":"","img_pos":"","img_tam":0,"bgm":"","voz":"","voz_url":"","velocidad":50,"text":"Tómate todo el tiempo que necesites, aquí estaré esperando por ti.","opcion1":"Volver a leer","ir_a_1":0,"opcion2":"","ir_a_2":-1}];
+// =========================================================================
+
+function spawnBalloons(){
+  const layer=document.getElementById("balloons-layer");layer.innerHTML="";
+  const colors=new Array("#9e2a4b","#b54865","#801b38","#c95b78","#a33252","#d9738e");
+  for(let i=0;i<30;i++){
+    const word=(PALABRAS_GLOBOS[i % PALABRAS_GLOBOS.length]||"♥").trim();
+    const b=document.createElement("div");b.className="heart-balloon";
+    const size=105+((i*19)%60);
+    const left=(i*8.1+(i%5)*3)%92;
+    const dur=10+(i%8)*1.8;
+    const delay=(i*1.1)%14;
+    const col=colors[i%colors.length];
+    b.style.width=size+"px";b.style.height=size+"px";
+    b.style.left=left+"%";b.style.animationDuration=dur+"s";b.style.animationDelay="-"+delay+"s";
+    b.innerHTML=`<svg viewBox="0 0 100 100"><path d="M50,88 C50,88 10,60 10,32 C10,16 24,8 37,14 C44,17 50,25 50,25 C50,25 56,17 63,14 C76,8 90,16 90,32 C90,60 50,88 50,88 Z" fill="${col}"/></svg><span>${word}</span>`;
+    layer.appendChild(b);
+  }
+}
+function updateBalloonsList(v){PALABRAS_GLOBOS=v.split(",").map(s=>s.trim()).slice(0,15);spawnBalloons();}
+let story={},currentNode="s0_0",tokens=new Array(),tokIdx=0,isTyping=false,typingTimer,blipCount=0,bgmStarted=false,activeBgmUrl="",customAudio=null,activeVoice="toriel",activeVUrl="";
+const boxEl=document.getElementById("dialogue-box"),mainEl=document.getElementById("main-content"),textEl=document.getElementById("dialogue-text"),choicesEl=document.getElementById("choices"),portraitEl=document.getElementById("portrait"),bgmEl=document.getElementById("bgm-audio"),bgmBtn=document.getElementById("bgm-btn");
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+const voices={toriel:{f1:330,f2:310,type:"sine",dur:.06,step:2,gain:.09,filter:1000},sans:{f1:145,f2:118,type:"triangle",dur:.055,step:2,gain:.11,filter:800},papyrus:{f1:690,f2:760,type:"square",dur:.045,step:1,gain:.035,filter:2400},flowey:{f1:540,f2:460,type:"sawtooth",dur:.04,step:1,gain:.04,filter:1800},asgore:{f1:115,f2:98,type:"triangle",dur:.07,step:2,gain:.13,filter:600},undyne:{f1:420,f2:310,type:"square",dur:.045,step:1,gain:.04,filter:1600},alphys:{f1:580,f2:720,type:"square",dur:.03,step:1,gain:.035,filter:2200,rand:180},mettaton:{f1:440,f2:660,type:"sawtooth",dur:.035,step:1,gain:.04,filter:2000,rand:260},normal:{f1:450,f2:450,type:"square",dur:.035,step:1,gain:.03,filter:2000}};
+
+function renderEditor(){
+  document.getElementById("in-balloons").value=PALABRAS_GLOBOS.join(", ");
+  const list=document.getElementById("scenes-list");list.innerHTML="";
+  MI_HISTORIA.forEach((s,i)=>{
+    let dests=`<option value="-1">-- Fin de la historia --</option>`;MI_HISTORIA.forEach((_,idx)=>{dests+=`<option value="${idx}">Ir a Escena ${idx+1}</option>`;});
+    const posOpts=new Array(new Array("","Posición: (Mantener)"),new Array("center","Ubicación: Centro"),new Array("top","Ubicación: Arriba"),new Array("bottom","Ubicación: Abajo"),new Array("left","Ubicación: Izquierda"),new Array("right","Ubicación: Derecha")).map(p=>`<option value="${p[0]}" ${(s.img_pos||"")===p[0]?"selected":""}>${p[1]}</option>`).join("");
+    const vozOpts=new Array("","toriel","sans","papyrus","flowey","asgore","undyne","alphys","mettaton","normal").map(v=>`<option value="${v}" ${s.voz===v?"selected":""}>${v===""?"Voz: (Mantener anterior)":"Voz: "+v.toUpperCase()}</option>`).join("");
+    const card=document.createElement("div");card.className="sc-card";
+    card.innerHTML=`<div class="sc-top"><span>ESCENA #${i+1}</span>${i>0?`<button class="ed-btn del" onclick="delSc(${i})">Eliminar</button>`:""}</div>
+      <div class="grid-2"><input type="text" placeholder="Imagen URL o nombre (ej: foto.png / 'none')" value="${s.img||""}" onchange="MI_HISTORIA[${i}].img=this.value"><input type="text" placeholder="Música URL .mp3 (vacío = sigue igual / 'none')" value="${s.bgm||""}" onchange="MI_HISTORIA[${i}].bgm=this.value"></div>
+      <div class="grid-2"><select onchange="MI_HISTORIA[${i}].img_pos=this.value">${posOpts}</select><input type="number" placeholder="Tamaño img px (ej: 120, 180 / 0 = mantener)" value="${s.img_tam||0}" onchange="MI_HISTORIA[${i}].img_tam=parseInt(this.value)||0"></div>
+      <div class="grid-2"><select onchange="MI_HISTORIA[${i}].voz=this.value">${vozOpts}</select><input type="number" placeholder="Velocidad ms (ej: 45 normal, 80 lento)" value="${s.velocidad||45}" onchange="MI_HISTORIA[${i}].velocidad=parseInt(this.value)||45"></div>
+      <input type="text" style="margin-bottom:8px" placeholder="Voz personalizada URL .wav/.mp3 (opcional)" value="${s.voz_url||""}" onchange="MI_HISTORIA[${i}].voz_url=this.value">
+      <textarea placeholder="Escribe aquí el diálogo (usa | para separar pantallas)" onchange="MI_HISTORIA[${i}].text=this.value">${s.text}</textarea>
+      <div class="opt-grid"><input type="text" placeholder="Botón 1 (vacío = sin botones)" value="${s.opcion1||""}" onchange="MI_HISTORIA[${i}].opcion1=this.value"><select onchange="MI_HISTORIA[${i}].ir_a_1=parseInt(this.value)">${dests.replace(`value="${s.ir_a_1}"`,`value="${s.ir_a_1}" selected`)}</select></div>
+      <div class="opt-grid"><input type="text" placeholder="Botón 2 (opcional)" value="${s.opcion2||""}" onchange="MI_HISTORIA[${i}].opcion2=this.value"><select onchange="MI_HISTORIA[${i}].ir_a_2=parseInt(this.value)">${dests.replace(`value="${s.ir_a_2}"`,`value="${s.ir_a_2}" selected`)}</select></div>`;
+    list.appendChild(card);
+  });
+}
+function addSc(){MI_HISTORIA.push({img:"",img_pos:"",img_tam:0,bgm:"",voz:"",voz_url:"",velocidad:45,text:"Escribe aquí la nueva escena...",opcion1:"",ir_a_1:-1,opcion2:"",ir_a_2:-1});renderEditor();}
+function delSc(i){MI_HISTORIA.splice(i,1);renderEditor();}
+function testPreview(){activeBgmUrl="";story=buildStory();renderNode("s0_0");}
+function exportToGitHub(){document.getElementById("export-code").value=`let PALABRAS_GLOBOS = ${JSON.stringify(PALABRAS_GLOBOS)};\nconst MI_HISTORIA = ${JSON.stringify(MI_HISTORIA)};`;document.getElementById("export-box").style.display="block";}
+
+function applySceneBgm(url){if(!url){bgmEl.pause();bgmEl.removeAttribute("src");activeBgmUrl="";bgmBtn.style.display="none";bgmStarted=false;return;}bgmBtn.style.display="block";if(activeBgmUrl!==url){activeBgmUrl=url;bgmEl.src=url;bgmStarted=false;}startBgm();}
+function startBgm(){if(activeBgmUrl&&!bgmStarted){bgmEl.volume=.35;bgmEl.play().then(()=>{bgmStarted=true;bgmBtn.innerText="♪ Música: ON";}).catch(()=>{});}}
+function toggleBgm(){if(bgmEl.paused){bgmEl.play();bgmBtn.innerText="♪ Música: ON";}else{bgmEl.pause();bgmBtn.innerText="♪ Música: OFF";}}
+
+function playBlip(){
+  if(activeVUrl&&customAudio){if((blipCount++)%2!==0)return;const c=customAudio.cloneNode();c.volume=.65;c.play().catch(()=>{});return;}
+  const v=voices[activeVoice]||voices.toriel;if((blipCount++)%(v.step||1)!==0)return;
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),flt=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+  osc.type=v.type;flt.type="lowpass";flt.frequency.setValueAtTime(v.filter,now);
+  const j=v.rand?(Math.random()*v.rand-v.rand/2):0;
+  osc.frequency.setValueAtTime(v.f1+j,now);osc.frequency.exponentialRampToValueAtTime(Math.max(40,v.f2+j),now+v.dur);
+  g.gain.setValueAtTime(v.gain,now);g.gain.exponentialRampToValueAtTime(.0001,now+v.dur);
+  osc.connect(flt);flt.connect(g);g.connect(audioCtx.destination);osc.start(now);osc.stop(now+v.dur);
+}
+
+function parseTokens(raw,defSpeed){
+  const out=new Array(),parts=raw.split(/(\{[^}]+\})/g);let color="#4a0e27",shake=false,spd=defSpeed;
+  parts.forEach(p=>{if(!p)return;const l=p.toLowerCase();if(l==="{pausa}")out.push({type:"pause"});else if(l==="{golpe}")out.push({type:"hit"});else if(l==="{br}")out.push({type:"br"});else if(l==="{temblor}")shake=true;else if(l==="{/temblor}")shake=false;else if(l==="{rojo}")color="#b81d48";else if(l==="{dorado}")color="#a67c00";else if(l==="{azul}")color="#1e6091";else if(l==="{verde}")color="#2b7a4b";else if(l==="{morado}")color="#6a1b9a";else if(l==="{/color}")color="#4a0e27";else if(l==="{lento}")spd=Math.round(defSpeed*2.2);else if(l==="{rapido}")spd=Math.max(12,Math.round(defSpeed*.45));else if(l==="{normal}"||l==="{/normal}")spd=defSpeed;else{for(const ch of p)out.push({type:"char",ch,color,shake,spd});}});
+  return out;
+}
+function addTok(t){if(t.type==="br"){textEl.appendChild(document.createElement("br"));return;}if(t.type!=="char")return;if(t.ch===" "){textEl.appendChild(document.createTextNode(" "));return;}const sp=document.createElement("span");sp.textContent=t.ch;sp.style.color=t.color;if(t.shake)sp.className="shake-char";textEl.appendChild(sp);}
+
+function buildStory(){
+  const gen={};let lastImg="",lastPos="center",lastTam=120,lastBgm="",lastVoz="toriel",lastVUrl="",lastSpd=45;
+  MI_HISTORIA.forEach((sc,sIdx)=>{
+    const rawImg=(sc.img||"").trim();if(rawImg.toLowerCase()==="none")lastImg="";else if(rawImg!=="")lastImg=rawImg;
+    if(sc.img_pos)lastPos=sc.img_pos;if(sc.img_tam&&sc.img_tam>0)lastTam=sc.img_tam;
+    const rawBgm=(sc.bgm||"").trim();if(rawBgm.toLowerCase()==="none")lastBgm="";else if(rawBgm!=="")lastBgm=rawBgm;
+    const rawVoz=(sc.voz||"").trim();if(rawVoz!=="")lastVoz=rawVoz;
+    const rawVUrl=(sc.voz_url||"").trim();if(rawVUrl.toLowerCase()==="none")lastVUrl="";else if(rawVUrl!=="")lastVUrl=rawVUrl;
+    if(sc.velocidad&&sc.velocidad>0)lastSpd=sc.velocidad;
+    const lines=sc.text.split("|").map(x=>x.trim()).filter(Boolean);if(!lines.length)lines.push("...");
+    lines.forEach((l,lIdx)=>{
+      const isLast=lIdx===lines.length-1,nodeKey=`s${sIdx}_${lIdx}`;
+      const nodeObj={img:lastImg,pos:lastPos,tam:lastTam,bgm:lastBgm,voz:lastVoz,vurl:lastVUrl,spd:lastSpd,text:l,next:isLast?null:`s${sIdx}_${lIdx+1}`};
+      if(isLast){const ch=new Array();if(sc.opcion1&&sc.ir_a_1>=0&&MI_HISTORIA[sc.ir_a_1])ch.push({label:sc.opcion1,next:`s${sc.ir_a_1}_0`});if(sc.opcion2&&sc.ir_a_2>=0&&MI_HISTORIA[sc.ir_a_2])ch.push({label:sc.opcion2,next:`s${sc.ir_a_2}_0`});if(ch.length)nodeObj.choices=ch;}
+      gen[nodeKey]=nodeObj;
+    });
+  });return gen;
+}
+
+function renderNode(k){
+  clearTimeout(typingTimer);currentNode=k;const n=story[k];if(!n)return;
+  applySceneBgm(n.bgm);activeVoice=n.voz;
+  if(activeVUrl!==n.vurl){activeVUrl=n.vurl;if(activeVUrl){customAudio=new Audio(activeVUrl);customAudio.preload="auto";}else{customAudio=null;}}
+  mainEl.className="pos-"+n.pos;
+  if(n.img){portraitEl.src=n.img;portraitEl.style.width=n.tam+"px";portraitEl.style.display="block";}else{portraitEl.style.display="none";portraitEl.src="";}
+  textEl.innerHTML="";choicesEl.innerHTML="";tokens=parseTokens(n.text,n.spd);tokIdx=0;blipCount=0;isTyping=true;
+  (function step(){if(tokIdx<tokens.length){const t=tokens[tokIdx++];if(t.type==="pause"){typingTimer=setTimeout(step,450);return;}if(t.type==="hit"){boxEl.classList.remove("box-hit");void boxEl.offsetWidth;boxEl.classList.add("box-hit");step();return;}addTok(t);if(t.type==="char"&&/[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]/.test(t.ch))playBlip();typingTimer=setTimeout(step,t.spd);}else{isTyping=false;showChoices(n);}})();
+}
+function showChoices(n){if(n.choices)n.choices.forEach(c=>{const b=document.createElement("button");b.className="choice-btn";b.innerText=c.label;b.onclick=e=>{e.stopPropagation();startBgm();renderNode(c.next);};choicesEl.appendChild(b);});}
+function nextStep(){startBgm();const n=story[currentNode];if(!n)return;if(isTyping){clearTimeout(typingTimer);textEl.innerHTML="";tokens.forEach(t=>addTok(t));isTyping=false;showChoices(n);}else if(!n.choices&&n.next)renderNode(n.next);}
+
+window.onload=()=>{
+  spawnBalloons();
+  if(new URLSearchParams(window.location.search).get("editar")==="1"){
+    document.getElementById("visual-editor").style.display="block";
+    renderEditor();
+  }
+  story=buildStory();
+  renderNode("s0_0");
+};
+</script>
+</body>
+</html>
